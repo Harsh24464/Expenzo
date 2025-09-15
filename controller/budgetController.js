@@ -6,21 +6,22 @@ const moment = require("moment");
 // Create or update budget
 const createBudget = async (req, res) => {
   try {
-    const { userid, category, amount, period, startDate, endDate, alertThreshold } = req.body;
+    const { userid, wallet, amount, period, startDate, endDate, alertThreshold } = req.body;
     
-    if (!userid || !category || !amount || !period) {
+    if (!userid || !wallet || !amount || !period) {
       return res.status(400).json({ 
         success: false, 
-        message: "User ID, category, amount, and period are required" 
+        message: "User ID, wallet, amount, and period are required" 
       });
     }
 
-    // Check if budget already exists for this category and period
+    // Check if budget already exists for this wallet and period
     const existingBudget = await budgetModel.findOne({
       userid,
-      category,
+      wallet,
       period,
-      isActive: true
+      startDate: { $lte: new Date(endDate) },
+      endDate: { $gte: new Date(startDate) }
     });
 
     if (existingBudget) {
@@ -29,38 +30,38 @@ const createBudget = async (req, res) => {
         existingBudget._id,
         {
           amount,
-          startDate,
-          endDate,
+          startDate: new Date(startDate),
+          endDate: new Date(endDate),
           alertThreshold: alertThreshold || 80
         },
         { new: true }
       );
       
-      return res.status(200).json({ 
-        success: true, 
+      return res.status(200).json({
+        success: true,
         message: "Budget updated successfully",
         data: updatedBudget
       });
-    } else {
-      // Create new budget
-      const newBudget = new budgetModel({
-        userid,
-        category,
-        amount,
-        period,
-        startDate,
-        endDate,
-        alertThreshold: alertThreshold || 80
-      });
-
-      await newBudget.save();
-      
-      res.status(201).json({ 
-        success: true, 
-        message: "Budget created successfully",
-        data: newBudget
-      });
     }
+
+    // Create new budget
+    const newBudget = new budgetModel({
+      userid,
+      wallet,
+      amount,
+      period,
+      startDate: new Date(startDate),
+      endDate: new Date(endDate),
+      alertThreshold: alertThreshold || 80
+    });
+
+    await newBudget.save();
+
+    res.status(201).json({
+      success: true,
+      message: "Budget created successfully",
+      data: newBudget
+    });
   } catch (error) {
     console.error("Create Budget Error:", error);
     res.status(500).json({ success: false, error: error.message });
@@ -82,7 +83,7 @@ const getAllBudgets = async (req, res) => {
           {
             $match: {
               userid,
-              category: budget.category,
+              wallet: budget.wallet,
               type: 'expense',
               date: {
                 $gte: budget.startDate,
@@ -148,7 +149,7 @@ const checkBudgetAlerts = async (req, res) => {
         {
           $match: {
             userid,
-            category: budget.category,
+            wallet: budget.wallet,
             type: 'expense',
             date: {
               $gte: budget.startDate,
@@ -172,9 +173,9 @@ const checkBudgetAlerts = async (req, res) => {
         const notification = new notificationModel({
           userid,
           type: 'budget_alert',
-          title: `Budget Alert: ${budget.category}`,
-          message: `You've spent ${percentage.toFixed(1)}% of your ${budget.category} budget ($${spentAmount.toFixed(2)} of $${budget.amount})`,
-          data: { budgetId: budget._id, category: budget.category, spent: spentAmount, limit: budget.amount },
+          title: `Budget Alert: ${budget.wallet}`,
+          message: `You've spent ${percentage.toFixed(1)}% of your ${budget.wallet} budget ($${spentAmount.toFixed(2)} of $${budget.amount})`,
+          data: { budgetId: budget._id, wallet: budget.wallet, spent: spentAmount, limit: budget.amount },
           priority: percentage >= 100 ? 'urgent' : 'high'
         });
 

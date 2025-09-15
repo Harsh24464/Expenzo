@@ -27,10 +27,10 @@ app.use("/api/v1/notification", require("./routes/notificationRoutes"));
 app.use("/api/v1/insight", require("./routes/insightRoutes"));
 app.use("/api/v1/export", require("./routes/exportRoutes"));
 app.use("/api/v1/currency", require("./routes/currencyRoutes"));
-app.use("/api/v1/category", require("./routes/categoryRoutes"));
 app.use("/api/v1/template", require("./routes/templateRoutes"));
 app.use("/api/v1/goal", require("./routes/goalRoutes"));
 app.use("/api/v1/achievement", require("./routes/achievementRoutes"));
+app.use("/api/v1/party", require("./routes/partyRoutes"));
 
 // Default route
 app.get("/", (req, res) => res.send("Expenzo API running"));

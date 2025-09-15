@@ -15,10 +15,6 @@ const transactionSchema = new mongoose.Schema(
       required: [true, "type is required"],
       enum: ['income', 'expense']
     },
-    category: {
-      type: String,
-      required: [true, "cat is required"],
-    },
     reference: {
       type: String,
     },
@@ -30,16 +26,22 @@ const transactionSchema = new mongoose.Schema(
       type: Date,
       required: [true, "data is required"],
     },
+    // Category field added but no functionality
+    category: {
+      type: String,
+      default: 'general'
+    },
     // New fields for enhanced features
     wallet: {
       type: String,
       default: 'cash',
       enum: ['cash', 'bank', 'upi', 'credit_card', 'debit_card', 'savings']
     },
+    // Currency fixed to INR only
     currency: {
       type: String,
-      default: 'USD',
-      enum: ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'CAD', 'AUD']
+      default: 'INR',
+      enum: ['INR']
     },
     isRecurring: {
       type: Boolean,
@@ -73,7 +75,6 @@ const transactionSchema = new mongoose.Schema(
 
 // Indexes for better performance
 transactionSchema.index({ userid: 1, date: -1 });
-transactionSchema.index({ userid: 1, category: 1 });
 transactionSchema.index({ userid: 1, type: 1 });
 
 const transactionModel = mongoose.model("transactions", transactionSchema);

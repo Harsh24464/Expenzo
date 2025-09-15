@@ -8,9 +8,7 @@ const getAllTransaction = async (req, res) => {
       frequency, 
       selectDate, 
       type, 
-      category, 
       wallet, 
-      currency,
       search,
       sortBy,
       sortOrder,
@@ -41,19 +39,9 @@ const getAllTransaction = async (req, res) => {
       query.type = type;
     }
 
-    // Category filtering
-    if (category && category !== 'all') {
-      query.category = category;
-    }
-
     // Wallet filtering
     if (wallet && wallet !== 'all') {
       query.wallet = wallet;
-    }
-
-    // Currency filtering
-    if (currency && currency !== 'all') {
-      query.currency = currency;
     }
 
     // Search functionality
@@ -100,6 +88,7 @@ const getAllTransaction = async (req, res) => {
     res.status(500).json({ success: false, error: error.message });
   }
 };
+
 const deleteTransection = async(req , res) =>{
   try{
     await transactionModel.findOneAndDelete({ _id: req.body.transacationId });
@@ -127,7 +116,12 @@ const editTransection = async (req, res) => {
 // Add new transaction
 const addTransaction = async (req, res) => {
   try {
-    const newTransection = new transactionModel(req.body);
+    // Force currency to INR
+    const transactionData = {
+      ...req.body,
+      currency: 'INR'
+    };
+    const newTransection = new transactionModel(transactionData);
     await newTransection.save();
     res.status(201).json({ success: true, message: "Transaction Created Successfully" });
   } catch (error) {
@@ -251,7 +245,8 @@ const generateRecurringTransactions = async (req, res) => {
         _id: undefined,
         date: transaction.recurringPattern.nextDueDate,
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
+        currency: 'INR' // Force INR
       };
 
       // Calculate next due date
