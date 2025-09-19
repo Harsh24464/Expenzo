@@ -1,0 +1,148 @@
+/* Global modern theme */
+
+html, body, #root { height: 100%; }
+body { background: #f7f8fc; }
+
+/* App gradients and cards */
+.ant-layout, .home-page {
+  background: linear-gradient(180deg, #fafbff 0%, #f7f8fc 100%);
+}
+
+.ant-card {
+  box-shadow: 0 8px 28px rgba(17, 24, 39, 0.06);
+}
+
+.ant-card-head {
+  background: linear-gradient(135deg, #f5f7ff 0%, #eef2ff 100%);
+}
+
+/* Buttons */
+.ant-btn-primary {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+  border: none !important;
+}
+
+.ant-btn:hover {
+  filter: brightness(1.02);
+}
+
+/* Tabs */
+.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #6366f1 !important;
+  font-weight: 700;
+}
+
+.ant-tabs-ink-bar {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+}
+
+/* Tables */
+.ant-table-thead > tr > th {
+/* Expenzo Design System - Palette 1 (Fresh Finance) */
+:root {
+  --color-primary: #10B981;
+  --color-secondary: #4F46E5;
+  --color-accent: #F59E0B;
+  --color-background: #F3F4F6;
+  --color-card: rgba(255,255,255,0.85);
+  --color-text: #111827;
+  --color-shadow: 0 8px 32px rgba(16,185,129,0.15);
+  --color-border: rgba(16,185,129,0.12);
+  --color-error: #EF4444;
+  --color-success: #22C55E;
+  --color-info: #0EA5E9;
+  --radius-card: 24px;
+  --radius-button: 16px;
+  --radius-input: 12px;
+  --glass-blur: 8px;
+  --font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+  background: var(--color-background);
+  font-family: var(--font-family);
+  color: var(--color-text);
+  margin: 0;
+  min-height: 100vh;
+}
+
+.glass-card {
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--color-shadow);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--color-border);
+  padding: 2rem;
+}
+
+.gradient-btn {
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-button);
+  padding: 0.75rem 2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(245,158,11,0.15);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.gradient-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 32px rgba(16,185,129,0.18);
+}
+
+.animated-card {
+  animation: cardReveal 0.7s cubic-bezier(.68,-0.55,.27,1.55) both;
+}
+@keyframes cardReveal {
+  0% { opacity: 0; transform: translateY(40px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.input-animated {
+  transition: box-shadow 0.2s, border-color 0.2s;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--color-border);
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  background: var(--color-card);
+}
+.input-animated:focus {
+  box-shadow: 0 0 0 2px var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.icon-finance {
+  font-size: 2rem;
+  color: var(--color-primary);
+  margin-right: 0.5rem;
+}
+
+.shadow-soft {
+  box-shadow: var(--color-shadow);
+}
+
+.rounded {
+  border-radius: var(--radius-card);
+}
+
+.transition {
+  transition: all 0.3s cubic-bezier(.68,-0.55,.27,1.55);
+}
+
+.responsive {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+  background: #f3f4f6 !important;
+}
+
+/* Forms */
+.ant-input, .ant-select-selector, .ant-picker {
+  box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+}
+
+
