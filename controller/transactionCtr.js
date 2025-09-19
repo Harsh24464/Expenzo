@@ -1,21 +1,21 @@
 const transactionModel = require("../models/transactionModel");
 const moment = require("moment");
+const userModel = require("../models/userModel");
 
 // Get all transactions with enhanced filtering
 const getAllTransaction = async (req, res) => {
   try {
     const {
-      frequency, 
-      selectDate, 
-      type, 
-      wallet, 
+      frequency,
+      selectDate,
+      type,
+      wallet,
       search,
       sortBy,
       sortOrder,
       page = 1,
       limit = 50
     } = req.body;
-    
     const { userid } = req.body;
     if (!userid) return res.status(400).json({ success: false, message: "User ID is required" });
 
@@ -73,7 +73,6 @@ const getAllTransaction = async (req, res) => {
 
     // Get total count for pagination
     const total = await transactionModel.countDocuments(query);
-
     res.status(200).json({ 
       success: true, 
       data: transactions,
@@ -89,21 +88,21 @@ const getAllTransaction = async (req, res) => {
   }
 };
 
-const deleteTransection = async(req , res) =>{
-  try{
-    await transactionModel.findOneAndDelete({ _id: req.body.transacationId });
+const deleteTransaction = async (req, res) => {
+  try {
+    await transactionModel.findOneAndDelete({ _id: req.body.transactionId });
     res.status(200).json({ success: true, message: "Transaction Deleted!" });
 
-  }catch(error){
+  } catch (error) {
     console.log(error);
     res.status(500).json({ success: false, error: error.message });
   }
 };
 
-const editTransection = async (req, res) => {
+const editTransaction = async (req, res) => {
   try {
     await transactionModel.findOneAndUpdate(
-      { _id: req.body.transacationId },
+      { _id: req.body.transactionId },
       req.body.payload
     );
     res.status(200).json({ success: true, message: "Transaction Updated Successfully" });
@@ -116,13 +115,17 @@ const editTransection = async (req, res) => {
 // Add new transaction
 const addTransaction = async (req, res) => {
   try {
+    const user = await userModel.findById(req.body.userid);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
     // Force currency to INR
     const transactionData = {
       ...req.body,
       currency: 'INR'
     };
-    const newTransection = new transactionModel(transactionData);
-    await newTransection.save();
+    const newTransaction = new transactionModel(transactionData);
+    await newTransaction.save();
     res.status(201).json({ success: true, message: "Transaction Created Successfully" });
   } catch (error) {
     console.log(error);
@@ -138,7 +141,7 @@ const getTransactionStats = async (req, res) => {
 
     let dateFilter = {};
     const now = moment();
-    
+
     switch (period) {
       case 'daily':
         dateFilter = {
@@ -192,8 +195,8 @@ const getTransactionStats = async (req, res) => {
       { $limit: 10 }
     ]);
 
-    res.status(200).json({ 
-      success: true, 
+    res.status(200).json({
+      success: true,
       data: {
         typeStats: stats,
         categoryStats,
@@ -264,8 +267,8 @@ const generateRecurringTransactions = async (req, res) => {
       generatedTransactions.push(created);
     }
 
-    res.status(200).json({ 
-      success: true, 
+    res.status(200).json({
+      success: true,
       message: `Generated ${generatedTransactions.length} recurring transactions`,
       data: generatedTransactions
     });
@@ -275,12 +278,13 @@ const generateRecurringTransactions = async (req, res) => {
   }
 };
 
-module.exports = { 
-  getAllTransaction, 
-  addTransaction, 
-  editTransection, 
-  deleteTransection,
+module.exports = {
+  getAllTransaction,
+  addTransaction,
+  editTransaction,
+  deleteTransaction,
   getTransactionStats,
   getRecurringTransactions,
   generateRecurringTransactions
 };
+

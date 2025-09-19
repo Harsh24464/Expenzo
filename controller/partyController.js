@@ -58,8 +58,23 @@ const addEntry = async (req, res) => {
 
 const listEntries = async (req, res) => {
   try {
-    const { userid, partyId } = req.body;
-    const q = { userid }; if (partyId) q.partyId = partyId;
+    const { userid, partyId, direction, wallet, status, dateFrom, dateTo, search } = req.body;
+    const q = { userid };
+    if (partyId) q.partyId = partyId;
+    if (direction && ['give','take'].includes(direction)) q.direction = direction;
+    if (wallet && wallet !== 'all') q.wallet = wallet;
+    if (status && ['open','settled'].includes(status)) q.status = status;
+    if (dateFrom || dateTo) {
+      q.date = {};
+      if (dateFrom) q.date.$gte = new Date(dateFrom);
+      if (dateTo) q.date.$lte = new Date(dateTo);
+    }
+    if (search) {
+      q.$or = [
+        { note: { $regex: search, $options: 'i' } },
+        { reference: { $regex: search, $options: 'i' } }
+      ];
+    }
     const entries = await ledgerEntryModel.find(q).sort({ date:-1 });
     res.json({ success:true, data:entries });
   } catch (e) { res.status(500).json({ success:false, error:e.message }); }
@@ -75,4 +90,27 @@ const settleParty = async (req, res) => {
   } catch (e) { res.status(500).json({ success:false, error:e.message }); }
 };
 
-module.exports = { createParty, listParties, addEntry, listEntries, settleParty };
+const deleteEntry = async (req, res) => {
+  try {
+    const { userid, entryId, deleteLinkedTransaction = false } = req.body;
+    if (!userid || !entryId) return res.status(400).json({ success:false, message:'userid and entryId required' });
+
+    const entry = await ledgerEntryModel.findOne({ _id: entryId, userid });
+    if (!entry) return res.status(404).json({ success:false, message:'Entry not found' });
+
+    const partyId = entry.partyId;
+    const transactionId = entry.transactionId;
+
+    await ledgerEntryModel.deleteOne({ _id: entryId });
+
+    if (deleteLinkedTransaction && transactionId) {
+      await transactionModel.deleteOne({ _id: transactionId, userid });
+    }
+
+    await upsertBalance(userid, partyId);
+
+    res.json({ success:true, message:'Entry deleted' });
+  } catch (e) { res.status(500).json({ success:false, error:e.message }); }
+};
+
+module.exports = { createParty, listParties, addEntry, listEntries, settleParty, deleteEntry };

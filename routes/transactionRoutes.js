@@ -1,9 +1,9 @@
 const express = require("express");
-const { 
-  addTransaction, 
-  getAllTransaction, 
-  editTransection, 
-  deleteTransection,
+const {
+  addTransaction,
+  getAllTransaction,
+  editTransaction,
+  deleteTransaction,
   getTransactionStats,
   getRecurringTransactions,
   generateRecurringTransactions
@@ -15,8 +15,8 @@ const router = express.Router();
 // Basic CRUD operations
 router.post("/add-transaction", auth, addTransaction);
 router.post("/get-transaction", auth, getAllTransaction);
-router.post("/edit-transaction", auth, editTransection);
-router.post("/delete-transaction", auth, deleteTransection);
+router.post("/edit-transaction", auth, editTransaction);
+router.post("/delete-transaction", auth, deleteTransaction);
 
 // Enhanced features
 router.post("/get-stats", auth, getTransactionStats);

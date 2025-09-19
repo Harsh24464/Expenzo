@@ -4,9 +4,11 @@ const notificationModel = require("../models/notificationModel");
 const getNotifications = async (req, res) => {
   try {
     const { userid, page = 1, limit = 20, unreadOnly = false } = req.body;
-    if (!userid) return res.status(400).json({ success: false, message: "User ID is required" });
+    const userId = userid || req.user?.id || req.user?._id;
 
-    let query = { userid };
+    if (!userId) return res.status(400).json({ success: false, message: "User ID is required" });
+
+    let query = { userid: userId };
     if (unreadOnly) {
       query.isRead = false;
     }
@@ -20,7 +22,7 @@ const getNotifications = async (req, res) => {
       .limit(parseInt(limit));
 
     const total = await notificationModel.countDocuments(query);
-    const unreadCount = await notificationModel.countDocuments({ userid, isRead: false });
+    const unreadCount = await notificationModel.countDocuments({ userid: userId, isRead: false });
 
     res.status(200).json({ 
       success: true, 
@@ -57,9 +59,11 @@ const markAsRead = async (req, res) => {
 const markAllAsRead = async (req, res) => {
   try {
     const { userid } = req.body;
-    if (!userid) return res.status(400).json({ success: false, message: "User ID is required" });
+    const userId = userid || req.user?.id || req.user?._id;
 
-    await notificationModel.updateMany({ userid, isRead: false }, { isRead: true });
+    if (!userId) return res.status(400).json({ success: false, message: "User ID is required" });
+
+    await notificationModel.updateMany({ userid: userId, isRead: false }, { isRead: true });
     
     res.status(200).json({ success: true, message: "All notifications marked as read" });
   } catch (error) {
@@ -87,16 +91,17 @@ const deleteNotification = async (req, res) => {
 const createNotification = async (req, res) => {
   try {
     const { userid, type, title, message, data, priority = 'medium', scheduledFor } = req.body;
-    
-    if (!userid || !type || !title || !message) {
-      return res.status(400).json({ 
-        success: false, 
-        message: "User ID, type, title, and message are required" 
+    const userId = userid || req.user?.id || req.user?._id;
+
+    if (!userId || !type || !title || !message) {
+      return res.status(400).json({
+        success: false,
+        message: "User ID, type, title, and message are required"
       });
     }
 
     const notification = new notificationModel({
-      userid,
+      userid: userId,
       type,
       title,
       message,

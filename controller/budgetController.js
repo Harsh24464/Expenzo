@@ -6,19 +6,25 @@ const moment = require("moment");
 // Create or update budget
 const createBudget = async (req, res) => {
   try {
-    const { userid, wallet, amount, period, startDate, endDate, alertThreshold } = req.body;
-    
-    if (!userid || !wallet || !amount || !period) {
-      return res.status(400).json({ 
-        success: false, 
-        message: "User ID, wallet, amount, and period are required" 
+    console.log('Budget creation request body:', req.body);
+    console.log('User from auth middleware:', req.user);
+
+    const { userid, category, amount, period, startDate, endDate, alertThreshold } = req.body;
+
+    // If userid is not provided in body, use it from auth middleware
+    const userId = userid || req.user?.id || req.user?._id;
+
+    if (!userId || !category || !amount || !period) {
+      return res.status(400).json({
+        success: false,
+        message: `Missing required fields. Received: userid=${userId}, category=${category}, amount=${amount}, period=${period}`
       });
     }
 
-    // Check if budget already exists for this wallet and period
+    // Check if budget already exists for this category and period
     const existingBudget = await budgetModel.findOne({
-      userid,
-      wallet,
+      userid: userId,
+      category,
       period,
       startDate: { $lte: new Date(endDate) },
       endDate: { $gte: new Date(startDate) }
@@ -36,7 +42,7 @@ const createBudget = async (req, res) => {
         },
         { new: true }
       );
-      
+
       return res.status(200).json({
         success: true,
         message: "Budget updated successfully",
@@ -46,8 +52,8 @@ const createBudget = async (req, res) => {
 
     // Create new budget
     const newBudget = new budgetModel({
-      userid,
-      wallet,
+      userid: userId,
+      category,
       amount,
       period,
       startDate: new Date(startDate),
@@ -72,9 +78,11 @@ const createBudget = async (req, res) => {
 const getAllBudgets = async (req, res) => {
   try {
     const { userid } = req.body;
-    if (!userid) return res.status(400).json({ success: false, message: "User ID is required" });
+    const userId = userid || req.user?.id || req.user?._id;
 
-    const budgets = await budgetModel.find({ userid, isActive: true });
+    if (!userId) return res.status(400).json({ success: false, message: "User ID is required" });
+
+    const budgets = await budgetModel.find({ userid: userId, isActive: true });
     
     // Calculate spent amounts for each budget
     const budgetsWithSpent = await Promise.all(
@@ -82,8 +90,8 @@ const getAllBudgets = async (req, res) => {
         const spent = await transactionModel.aggregate([
           {
             $match: {
-              userid,
-              wallet: budget.wallet,
+              userid: userId,
+              category: budget.category,
               type: 'expense',
               date: {
                 $gte: budget.startDate,
@@ -101,7 +109,7 @@ const getAllBudgets = async (req, res) => {
 
         const spentAmount = spent.length > 0 ? spent[0].total : 0;
         const percentage = (spentAmount / budget.amount) * 100;
-        
+
         return {
           ...budget.toObject(),
           spent: spentAmount,
@@ -135,64 +143,13 @@ const deleteBudget = async (req, res) => {
   }
 };
 
-// Check budget alerts
 const checkBudgetAlerts = async (req, res) => {
-  try {
-    const { userid } = req.body;
-    if (!userid) return res.status(400).json({ success: false, message: "User ID is required" });
-
-    const budgets = await budgetModel.find({ userid, isActive: true });
-    const alerts = [];
-
-    for (const budget of budgets) {
-      const spent = await transactionModel.aggregate([
-        {
-          $match: {
-            userid,
-            wallet: budget.wallet,
-            type: 'expense',
-            date: {
-              $gte: budget.startDate,
-              $lte: budget.endDate
-            }
-          }
-        },
-        {
-          $group: {
-            _id: null,
-            total: { $sum: '$amount' }
-          }
-        }
-      ]);
-
-      const spentAmount = spent.length > 0 ? spent[0].total : 0;
-      const percentage = (spentAmount / budget.amount) * 100;
-
-      if (percentage >= budget.alertThreshold) {
-        // Create notification
-        const notification = new notificationModel({
-          userid,
-          type: 'budget_alert',
-          title: `Budget Alert: ${budget.wallet}`,
-          message: `You've spent ${percentage.toFixed(1)}% of your ${budget.wallet} budget ($${spentAmount.toFixed(2)} of $${budget.amount})`,
-          data: { budgetId: budget._id, wallet: budget.wallet, spent: spentAmount, limit: budget.amount },
-          priority: percentage >= 100 ? 'urgent' : 'high'
-        });
-
-        await notification.save();
-        alerts.push(notification);
-      }
-    }
-
-    res.status(200).json({ 
-      success: true, 
-      message: `Generated ${alerts.length} budget alerts`,
-      data: alerts
-    });
-  } catch (error) {
-    console.error("Check Budget Alerts Error:", error);
-    res.status(500).json({ success: false, error: error.message });
-  }
+  // Notification functionality removed as per user request
+  res.status(200).json({
+    success: true,
+    message: "Notification functionality has been disabled.",
+    data: []
+  });
 };
 
 module.exports = {

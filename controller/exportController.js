@@ -1,4 +1,5 @@
 const transactionModel = require("../models/transactionModel");
+const userModel = require("../models/userModel");
 const { jsPDF } = require('jspdf');
 require('jspdf-autotable');
 const XLSX = require('xlsx');
@@ -58,47 +59,79 @@ const exportToPDF = async (req, res) => {
     let query = { userid };
     if (startDate && endDate) query.date = { $gte: new Date(startDate), $lte: new Date(endDate) };
     const transactions = await transactionModel.find(query).sort({ date: -1 });
+    const user = await userModel.findById(userid);
 
     const doc = new jsPDF();
-    doc.setFontSize(20);
-    doc.text('Transaction Report', 20, 20);
+    doc.setFontSize(22);
+    doc.setTextColor(40, 40, 40);
+    doc.text('Expenzo: Transaction History', 20, 20);
+
+    doc.setFontSize(14);
+    doc.setTextColor(0, 0, 0);
+    if (user) {
+      doc.text(`Name: ${user.name}`, 20, 30);
+      doc.setFontSize(12);
+      doc.setTextColor(80, 80, 80);
+      doc.text(`Email: ${user.email}`, 20, 37);
+    }
+
     doc.setFontSize(12);
+    doc.setTextColor(0, 0, 0);
     const dateRange = startDate && endDate
       ? `${moment(startDate).format('MMM DD, YYYY')} - ${moment(endDate).format('MMM DD, YYYY')}`
       : 'All Time';
-    doc.text(`Period: ${dateRange}`, 20, 30);
-    doc.text(`Generated: ${moment().format('MMM DD, YYYY HH:mm')}`, 20, 35);
+    doc.text(`Period: ${dateRange}`, 20, 47);
+    doc.text(`Generated: ${moment().format('MMM DD, YYYY HH:mm')}`, 20, 54);
 
-    let y = 50;
-    doc.setFontSize(10);
-    doc.text('Date', 20, y);
-    doc.text('Amount', 60, y);
-    doc.text('Type', 90, y);
-    doc.text('Category', 120, y);
-    doc.text('Description', 150, y);
-    y += 10;
+    // Prepare table data with serial numbers
+    const tableColumn = ["S.No", "Date", "Amount", "Type", "Category", "Description"];
+    const tableRows = [];
 
-    transactions.forEach(t => {
-      if (y > 280) { doc.addPage(); y = 20; }
-      doc.text(moment(t.date).format('MMM DD'), 20, y);
-      doc.text(`₹${t.amount.toFixed(2)}`, 60, y);
-      doc.text(t.type.charAt(0).toUpperCase() + t.type.slice(1), 90, y);
-      doc.text((t.category || 'general').toString(), 120, y);
-      doc.text((t.description || '').toString().slice(0, 30), 150, y);
-      y += 8;
+    transactions.forEach((t, index) => {
+      tableRows.push([
+        index + 1,
+        moment(t.date).format('MMM DD'),
+        `Rs. ${t.amount.toFixed(2)}`,
+        t.type.charAt(0).toUpperCase() + t.type.slice(1),
+        (t.category || 'general').toString(),
+        (t.description || '').toString().slice(0, 30)
+      ]);
     });
 
+    // Add table with borders
+    doc.autoTable({
+      head: [tableColumn],
+      body: tableRows,
+      startY: 60,
+      theme: 'grid',
+      headStyles: { fillColor: [22, 160, 133] },
+      styles: { fontSize: 10 }
+    });
+
+    // Summary table in bold
     const income = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
     const expense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
     const net = income - expense;
 
-    if (y > 250) { doc.addPage(); y = 20; }
+    const finalY = doc.lastAutoTable.finalY || 60;
     doc.setFontSize(14);
-    doc.text('Summary', 20, y);
-    doc.setFontSize(10);
-    doc.text(`Total Income: ₹${income.toFixed(2)}`, 20, y + 10);
-    doc.text(`Total Expense: ₹${expense.toFixed(2)}`, 20, y + 20);
-    doc.text(`Net Amount: ₹${net.toFixed(2)}`, 20, y + 30);
+    doc.setTextColor(0, 0, 0);
+    doc.text('Summary', 20, finalY + 15);
+
+    doc.setFontSize(12);
+    doc.setFont(undefined, 'bold');
+    doc.autoTable({
+      head: [['Total Income', 'Total Expense', 'Net Amount']],
+      body: [[
+        `Rs. ${income.toFixed(2)}`,
+        `Rs. ${expense.toFixed(2)}`,
+        `Rs. ${net.toFixed(2)}`
+      ]],
+      startY: finalY + 20,
+      theme: 'grid',
+      headStyles: { fillColor: [39, 174, 96] },
+      styles: { fontSize: 12, fontStyle: 'bold' }
+    });
 
     const pdfBuffer = doc.output('arraybuffer');
     res.setHeader('Content-Type', 'application/pdf');

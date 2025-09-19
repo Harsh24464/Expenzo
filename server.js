@@ -24,9 +24,9 @@ app.use("/api/v1/transaction", require("./routes/transactionRoutes"));
 app.use("/api/v1/user", require("./routes/userRoutes"));
 app.use("/api/v1/budget", require("./routes/budgetRoutes"));
 app.use("/api/v1/notification", require("./routes/notificationRoutes"));
-app.use("/api/v1/insight", require("./routes/insightRoutes"));
+// insights route removed
 app.use("/api/v1/export", require("./routes/exportRoutes"));
-app.use("/api/v1/currency", require("./routes/currencyRoutes"));
+// currency route removed
 app.use("/api/v1/template", require("./routes/templateRoutes"));
 app.use("/api/v1/goal", require("./routes/goalRoutes"));
 app.use("/api/v1/achievement", require("./routes/achievementRoutes"));
