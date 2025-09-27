@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FaHome, FaChartPie, FaWallet, FaSignOutAlt, FaUser } from "react-icons/fa";
+import { FaHome, FaChartPie, FaWallet, FaSignOutAlt, FaUser, FaBars, FaTimes } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import ThemeToggle from "../ThemeToggle";
@@ -8,6 +8,7 @@ import "./header.css";
 
 const Header = () => {
   const [loginUser, setLoginUser] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { themeColors, isDark } = useTheme();
 
@@ -54,7 +55,18 @@ const Header = () => {
         }}>
           <FaWallet style={{ marginRight: 10 }} /> Expenzo
         </Link>
-        <ul className="navbar-menu" style={{ display: 'flex', alignItems: 'center', listStyle: 'none', margin: 0, padding: 0 }}>
+        <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)} style={{
+          display: 'none',
+          background: 'none',
+          border: 'none',
+          color: themeColors.primary,
+          fontSize: 24,
+          cursor: 'pointer',
+          marginLeft: 'auto'
+        }}>
+          {menuOpen ? <FaTimes /> : <FaBars />}
+        </button>
+        <ul className={`navbar-menu ${menuOpen ? 'open' : ''}`} style={{ display: 'flex', alignItems: 'center', listStyle: 'none', margin: 0, padding: 0 }}>
           <motion.li whileHover={{ scale: 1.1, backgroundColor: isDark ? 'rgba(168, 85, 247, 0.1)' : 'rgba(224, 234, 252, 0.5)' }} style={{ margin: '0 12px', borderRadius: 8 }}>
             <Link to="/" style={{
               display: 'flex',

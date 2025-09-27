@@ -1,6 +1,6 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { ConfigProvider, theme as antdTheme } from "antd";
+import { ConfigProvider, theme as antdTheme, App } from "antd";
 import HomePage from "./pages/HomePage";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
@@ -12,7 +12,7 @@ import PWAInstall from "./com/PWAInstall";
 import "./App.css"
 import "./theme.css"
 
-function App() {
+function AppComponent() {
   return (
     <ConfigProvider
       theme={{
@@ -35,70 +35,72 @@ function App() {
         }
       }}
     >
-      <ThemeProvider>
-        <ErrorBoundary>
-          <Routes>
-            {/* Protected Route → only logged in users can access */}
-            <Route
-              path="/"
-              element={
-                <ProtectedRoutes>
-                  <HomePage />
-                </ProtectedRoutes>
-              }
-            />
+      <App>
+        <ThemeProvider>
+          <ErrorBoundary>
+            <Routes>
+              {/* Protected Route → only logged in users can access */}
+              <Route
+                path="/"
+                element={
+                  <ProtectedRoutes>
+                    <HomePage />
+                  </ProtectedRoutes>
+                }
+              />
 
-            {/* Also allow /home to show HomePage */}
-            <Route
-              path="/home"
-              element={
-                <ProtectedRoutes>
-                  <HomePage />
-                </ProtectedRoutes>
-              }
-            />
+              {/* Also allow /home to show HomePage */}
+              <Route
+                path="/home"
+                element={
+                  <ProtectedRoutes>
+                    <HomePage />
+                  </ProtectedRoutes>
+                }
+              />
 
-            {/* Dashboard Route */}
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoutes>
-                  <Dashboard />
-                </ProtectedRoutes>
-              }
-            />
+              {/* Dashboard Route */}
+              <Route
+                path="/dashboard"
+                element={
+                  <ProtectedRoutes>
+                    <Dashboard />
+                  </ProtectedRoutes>
+                }
+              />
 
-            {/* Profile Route */}
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoutes>
-                  <Profile />
-                </ProtectedRoutes>
-              }
-            />
+              {/* Profile Route */}
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoutes>
+                    <Profile />
+                  </ProtectedRoutes>
+                }
+              />
 
-            {/* Public Routes → only NOT logged in users can access */}
-            <Route
-              path="/login"
-              element={
-                <PublicRoutes>
-                  <Login />
-                </PublicRoutes>
-              }
-            />
-            <Route
-              path="/register"
-              element={
-                <PublicRoutes>
-                  <Register />
-                </PublicRoutes>
-              }
-            />
-          </Routes>
-          <PWAInstall />
-        </ErrorBoundary>
-      </ThemeProvider>
+              {/* Public Routes → only NOT logged in users can access */}
+              <Route
+                path="/login"
+                element={
+                  <PublicRoutes>
+                    <Login />
+                  </PublicRoutes>
+                }
+              />
+              <Route
+                path="/register"
+                element={
+                  <PublicRoutes>
+                    <Register />
+                  </PublicRoutes>
+                }
+              />
+            </Routes>
+            <PWAInstall />
+          </ErrorBoundary>
+        </ThemeProvider>
+      </App>
     </ConfigProvider>
   );
 }
@@ -137,4 +139,4 @@ export function PublicRoutes({ children }) {
   }
 }
 
-export default App;
+export default AppComponent;

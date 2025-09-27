@@ -58,3 +58,35 @@
 .profile-container button:hover {
   background-color: #d97706;
 }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .profile-container {
+    padding: 15px;
+    max-width: 100%;
+  }
+
+  .profile-container h1 {
+    font-size: 1.5rem;
+  }
+
+  .profile-container input,
+  .profile-container textarea {
+    font-size: 14px;
+  }
+
+  .profile-container button {
+    font-size: 14px;
+    padding: 8px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-container {
+    padding: 10px;
+  }
+
+  .profile-container h1 {
+    font-size: 1.3rem;
+  }
+}

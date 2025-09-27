@@ -131,6 +131,7 @@ const HomePage = () => {
               setShowModal(true);
             }}
             style={{ color: colors.primary }}
+            title="Edit transaction"
           >
             Edit
           </Button>
@@ -139,6 +140,7 @@ const HomePage = () => {
             icon={<DeleteOutlined />}
             onClick={() => handleDelete(record)}
             style={{ color: colors.warning }}
+            title="Delete transaction"
           >
             Delete
           </Button>
@@ -186,7 +188,14 @@ const HomePage = () => {
       console.log(res.data.data);
     } catch (error) {
       console.log(error);
-      message.error("Fetch Issue with Transaction");
+      if (error.response && error.response.status === 401) {
+        message.error("Session expired. Please login again.");
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+        window.location.href = "/login";
+      } else {
+        message.error("Fetch Issue with Transaction");
+      }
     }
   }
 

@@ -46,3 +46,34 @@
 .dashboard-container button:hover {
   background-color: #059669;
 }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 15px;
+    max-width: 100%;
+  }
+
+  .dashboard-container h1 {
+    font-size: 1.5rem;
+  }
+
+  .dashboard-container input {
+    font-size: 14px;
+  }
+
+  .dashboard-container button {
+    font-size: 14px;
+    padding: 8px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-container {
+    padding: 10px;
+  }
+
+  .dashboard-container h1 {
+    font-size: 1.3rem;
+  }
+}

@@ -19,6 +19,12 @@ app.use(express.json());
 app.use(cors());
 app.use(morgan("dev"));
 
+// Security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
+
 // Routes
 app.use("/api/v1/transaction", require("./routes/transactionRoutes"));
 app.use("/api/v1/user", require("./routes/userRoutes"));
